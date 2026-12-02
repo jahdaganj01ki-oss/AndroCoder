@@ -65,11 +65,9 @@ room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
-workmanager-ktx = { module = "androidx.work:workmanager-ktx", version.ref = "workmanager" }
 
 # UI helpers
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
-markdown-renderer-m3 = { module = "com.mikepenz:multiplatform-markdown-renderer-m3", version.ref = "markdownRenderer" }
 
 # Test
 junit = { module = "junit:junit", version.ref = "junit" }

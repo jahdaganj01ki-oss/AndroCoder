@@ -27,9 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.androcoder.core.model.ChatMessage
 import com.androcoder.core.model.Role
 import com.androcoder.ui.theme.AssistantBubble
-import com.androcoder.ui.theme.CodeBg
 import com.androcoder.ui.theme.UserBubble
-import com.mikepenz.markdown.m3.Markdown
 
 @Composable
 fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
@@ -59,7 +57,7 @@ fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
                     Icon(Icons.Filled.ContentCopy, contentDescription = "Kopieren")
                 }
             }
-            Markdown(content = message.content)
+            MarkdownText(content = message.content)
             message.attachments.forEach { att ->
                 att.textContent?.let {
                     Text(
@@ -88,7 +86,7 @@ fun StreamingBubble(text: String, modifier: Modifier = Modifier) {
             if (text.isBlank()) {
                 Text("…", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             } else {
-                Markdown(content = text)
+                MarkdownText(content = text)
             }
         }
     }
