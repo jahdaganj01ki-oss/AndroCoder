@@ -18,9 +18,13 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +43,7 @@ import com.androcoder.domain.provider.ProviderModelCatalog
 fun AgentScreen(modifier: Modifier = Modifier, viewModel: AgentViewModel = hiltViewModel()) {
     val events by viewModel.events.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
+    val pendingApproval by viewModel.pendingApproval.collectAsStateWithLifecycle()
     val catalog = remember { ProviderModelCatalog() }
 
     var provider by remember { mutableStateOf("openai") }
@@ -117,6 +122,24 @@ fun AgentScreen(modifier: Modifier = Modifier, viewModel: AgentViewModel = hiltV
         LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(events) { ev -> EventCard(ev) }
         }
+    }
+
+    pendingApproval?.let { req ->
+        AlertDialog(
+            onDismissRequest = { viewModel.reject() },
+            title = { Text("Dateiänderung bestätigen") },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text("Datei: ${req.path}", style = MaterialTheme.typography.labelSmall)
+                    Text("Alt:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                    Text(req.oldContent.take(800), style = MaterialTheme.typography.labelSmall)
+                    Text("Neu:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(req.newContent.take(800), style = MaterialTheme.typography.labelSmall)
+                }
+            },
+            confirmButton = { TextButton(onClick = { viewModel.approve() }) { Text("Bestätigen") } },
+            dismissButton = { TextButton(onClick = { viewModel.reject() }) { Text("Ablehnen") } },
+        )
     }
 }
 

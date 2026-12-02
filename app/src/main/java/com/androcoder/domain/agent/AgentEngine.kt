@@ -35,6 +35,7 @@ class AgentEngine @Inject constructor(
     private val anthropicProvider: AnthropicProvider,
     private val geminiProvider: GeminiProvider,
     private val accountManager: AccountManager,
+    private val approvalManager: ApprovalManager,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -120,7 +121,25 @@ class AgentEngine @Inject constructor(
                 continue
             }
             emit(AgentEvent.ToolCall(tool.name, action.args))
-            val result = tool.execute(action.args)
+            val result = if (tool.name == "write_file") {
+                // Human-in-the-loop: show a diff and wait for approval before applying.
+                val path = action.args["path"] ?: "(unbekannt)"
+                val target = java.io.File(root, path)
+                val oldContent = if (target.exists()) runCatching { target.readText() }.getOrDefault("") else ""
+                val newContent = action.args["content"] ?: ""
+                val approved = approvalManager.requestAndWait(
+                    ApprovalManager.Request(
+                        tool = tool.name,
+                        path = path,
+                        oldContent = oldContent,
+                        newContent = newContent,
+                    ),
+                )
+                if (approved) tool.execute(action.args)
+                else ToolResult(false, "Änderung an '$path' vom Nutzer abgelehnt.")
+            } else {
+                tool.execute(action.args)
+            }
             emit(AgentEvent.ToolResult(tool.name, result.ok, result.output))
             messages += ProviderMessage(Role.USER, "Tool '${tool.name}' Ergebnis:\n${result.output}")
         }
