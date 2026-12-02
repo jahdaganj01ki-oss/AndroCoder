@@ -1,0 +1,93 @@
+package com.androcoder.ui.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    var systemPrompt by remember(settings.systemPrompt) { mutableStateOf(settings.systemPrompt) }
+    var defModel by remember(settings.defaultModel) { mutableStateOf(settings.defaultModel) }
+
+    Column(
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("Einstellungen", style = MaterialTheme.typography.titleLarge)
+
+        Text("Darstellung", style = MaterialTheme.typography.titleLarge)
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            val modes = listOf("system" to "System", "light" to "Hell", "dark" to "Dunkel")
+            modes.forEachIndexed { index, (value, label) ->
+                SegmentedButton(
+                    selected = settings.themeMode == value,
+                    onClick = { viewModel.setThemeMode(value) },
+                    shape = SegmentedButtonDefaults.itemShape(index, modes.size),
+                ) { Text(label) }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Dynamische Farbe (Material You)", modifier = Modifier.weight(1f))
+            Switch(settings.dynamicColor, { viewModel.setDynamicColor(it) })
+        }
+
+        Text("Standard", style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(
+            value = defModel,
+            onValueChange = { defModel = it },
+            label = { Text("Standard-Modell") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        androidx.compose.material3.TextButton(onClick = { viewModel.setDefaultModel(defModel) }) { Text("Modell speichern") }
+
+        Text("System-Prompt", style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(
+            value = systemPrompt,
+            onValueChange = { systemPrompt = it },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 3,
+        )
+        androidx.compose.material3.TextButton(onClick = { viewModel.setSystemPrompt(systemPrompt) }) { Text("Prompt speichern") }
+
+        Text("Agent", style = MaterialTheme.typography.titleLarge)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Sandbox-Shell erlauben", modifier = Modifier.weight(1f))
+            Switch(settings.agentSandboxShell, { viewModel.setAgentSandboxShell(it) })
+        }
+        Text("Max. Schritte: ${settings.agentMaxSteps}", style = MaterialTheme.typography.labelSmall)
+        Text("Token-Budget: ${settings.agentTokenBudget}", style = MaterialTheme.typography.labelSmall)
+
+        Text("Nutzung (diese Sitzung)", style = MaterialTheme.typography.titleLarge)
+        val usage = viewModel.tokenCostTracker.snapshot()
+        if (usage.isEmpty()) {
+            Text("Noch keine Anfragen.")
+        } else {
+            usage.forEach { (key, u) ->
+                Text("$key · ${u.requests} Req · in ${u.inputTokens} / out ${u.outputTokens}", style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+}

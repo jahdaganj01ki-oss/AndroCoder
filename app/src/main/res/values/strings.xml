@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">AndroCoder</string>
+    <string name="title_chat">Chat</string>
+    <string name="title_projects">Projekte</string>
+    <string name="title_agent">Agent</string>
+    <string name="title_settings">Einstellungen</string>
+    <string name="title_accounts">Accounts</string>
+    <string name="action_send">Senden</string>
+    <string name="action_new_chat">Neuer Chat</string>
+    <string name="hint_message">Nachricht an die KI …</string>
+    <string name="empty_chat">Starte eine Unterhaltung mit deiner KI. Wähle oben Provider, Modell und Account.</string>
+    <string name="cd_settings">Einstellungen öffnen</string>
+    <string name="cd_new_chat">Neuen Chat starten</string>
+    <string name="cd_copy">Kopieren</string>
+    <string name="cd_stop">Generierung stoppen</string>
+</resources>
