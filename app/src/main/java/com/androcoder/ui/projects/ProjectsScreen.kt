@@ -25,9 +25,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.androcoder.R
 
 @Composable
 fun ProjectsScreen(modifier: Modifier = Modifier, viewModel: ProjectsViewModel = hiltViewModel()) {
@@ -42,13 +44,13 @@ fun ProjectsScreen(modifier: Modifier = Modifier, viewModel: ProjectsViewModel =
 
     Column(modifier = modifier.fillMaxSize().padding(12.dp)) {
         Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Projekte", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.nav_projects), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             IconButton(onClick = { picker.launch(null) }) {
-                Icon(Icons.Filled.Add, contentDescription = "Projekt importieren")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_add))
             }
         }
         if (projects.isEmpty()) {
-            Text("Importiere einen Projektordner, um ihn als Kontext zu nutzen.")
+            Text(stringResource(R.string.empty_projects))
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(projects, key = { it.id }) { p ->
@@ -59,7 +61,7 @@ fun ProjectsScreen(modifier: Modifier = Modifier, viewModel: ProjectsViewModel =
                             Text(p.rootUri, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                         }
                         IconButton(onClick = { viewModel.delete(p.id) }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Löschen")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.cd_delete))
                         }
                     }
                 }

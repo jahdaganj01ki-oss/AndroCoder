@@ -1,16 +1,116 @@
 <resources>
     <string name="app_name">AndroCoder</string>
-    <string name="title_chat">Chat</string>
-    <string name="title_projects">Projekte</string>
-    <string name="title_agent">Agent</string>
+
+    <!-- Navigation -->
+    <string name="nav_chat">Chat</string>
+    <string name="nav_projects">Projekte</string>
+    <string name="nav_agent">Agent</string>
+    <string name="nav_accounts">Accounts</string>
+    <string name="nav_settings">Einstellungen</string>
+
+    <!-- Titles -->
     <string name="title_settings">Einstellungen</string>
-    <string name="title_accounts">Accounts</string>
+    <string name="title_appearance">Darstellung</string>
+    <string name="title_defaults">Standard</string>
+    <string name="title_system_prompt">System-Prompt</string>
+    <string name="title_agent">Agent</string>
+    <string name="title_usage">Nutzung (persistent)</string>
+    <string name="title_backup">Backup</string>
+    <string name="title_onboarding">Willkommen bei AndroCoder</string>
+    <string name="title_export">Chat als Markdown exportieren</string>
+    <string name="title_approval">Dateiänderung bestätigen</string>
+
+    <!-- Actions -->
     <string name="action_send">Senden</string>
     <string name="action_new_chat">Neuer Chat</string>
+    <string name="action_stop">Stopp</string>
+    <string name="action_retry">Erneut</string>
+    <string name="action_export">Exportieren</string>
+    <string name="action_share">Teilen</string>
+    <string name="action_close">Schließen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_add">Hinzufügen</string>
+    <string name="action_confirm">Bestätigen</string>
+    <string name="action_reject">Ablehnen</string>
+    <string name="action_start_agent">Agent starten</string>
+    <string name="action_running">Läuft …</string>
+    <string name="action_export_backup">Backup exportieren</string>
+    <string name="action_import_backup">Backup importieren</string>
+    <string name="action_save_model">Modell speichern</string>
+    <string name="action_save_prompt">Prompt speichern</string>
+
+    <!-- Hints / labels -->
     <string name="hint_message">Nachricht an die KI …</string>
-    <string name="empty_chat">Starte eine Unterhaltung mit deiner KI. Wähle oben Provider, Modell und Account.</string>
-    <string name="cd_settings">Einstellungen öffnen</string>
+    <string name="hint_task">Aufgabe</string>
+    <string name="empty_chat">Starte eine Unterhaltung. Wähle oben Provider, Modell, Account und optional ein Projekt für RAG-Kontext.</string>
+    <string name="empty_projects">Importiere einen Projektordner, um ihn als Kontext zu nutzen.</string>
+    <string name="empty_accounts">Noch keine Accounts. Füge einen Provider mit API-Key hinzu.</string>
+    <string name="empty_usage">Noch keine Anfragen.</string>
+    <string name="label_provider">Provider</string>
+    <string name="label_model">Modell</string>
+    <string name="label_account">Account</string>
+    <string name="label_project">Projekt (RAG)</string>
+    <string name="label_no_provider">(kein / Standard)</string>
+    <string name="label_no_project">(kein Projekt)</string>
+    <string name="label_no_models">(keine Modelle)</string>
+    <string name="label_you">Du</string>
+    <string name="label_assistant">AndroCoder</string>
+    <string name="label_tokens">↑ %1$d / ↓ %2$d Token</string>
+    <string name="label_old">Alt:</string>
+    <string name="label_new">Neu:</string>
+
+    <!-- Content descriptions -->
     <string name="cd_new_chat">Neuen Chat starten</string>
     <string name="cd_copy">Kopieren</string>
+    <string name="cd_copy_code">Code kopieren</string>
     <string name="cd_stop">Generierung stoppen</string>
+    <string name="cd_add">Hinzufügen</string>
+    <string name="cd_delete">Löschen</string>
+    <string name="cd_edit">Bearbeiten</string>
+    <string name="cd_export">Chat exportieren</string>
+    <string name="cd_image">Bild anhängen</string>
+    <string name="cd_choose_provider">Provider wählen</string>
+    <string name="cd_choose_model">Modell wählen</string>
+    <string name="cd_choose_account">Account wählen</string>
+    <string name="cd_choose_project">Projekt wählen</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_intro">Dein Multi-Provider-Multi-Account KI-Coder — lokal, privat, mächtig.</string>
+    <string name="onboarding_step1">Schritt 1: Lege unter „Accounts“ einen Provider und einen API-Key an.</string>
+    <string name="onboarding_step2">Schritt 2: Wähle im Chat Provider, Modell und Account.</string>
+    <string name="onboarding_step3">Schritt 3: Für Datei-/Code-Aufgaben nutze den Agent-Modus mit Sandbox.</string>
+    <string name="onboarding_privacy">Alle Schlüssel bleiben verschlüsselt auf deinem Gerät.</string>
+    <string name="onboarding_go">Los geht\'s</string>
+
+    <!-- Settings -->
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="settings_dynamic_color">Dynamische Farbe (Material You)</string>
+    <string name="settings_default_model">Standard-Modell</string>
+    <string name="settings_sandbox_shell">Sandbox-Shell erlauben</string>
+    <string name="settings_max_steps">Max. Schritte: %1$d</string>
+    <string name="settings_token_budget">Token-Budget: %1$d</string>
+    <string name="settings_backup_note">API-Keys bleiben mit dem Geräte-Keystore verschlüsselt. Restore funktioniert daher nur auf demselben Gerät.</string>
+    <string name="settings_backup_created">Backup erstellt.</string>
+    <string name="settings_import_success">%1$d Accounts importiert.</string>
+    <string name="settings_import_failed">Import fehlgeschlagen.</string>
+
+    <!-- Accounts -->
+    <string name="account_add">Account hinzufügen</string>
+    <string name="account_edit">Account bearbeiten</string>
+    <string name="account_label">Bezeichnung</string>
+    <string name="account_api_key">API-Key</string>
+    <string name="account_base_url">Base URL (optional)</string>
+    <string name="account_default_model">Standard-Modell</string>
+    <string name="account_enabled">Aktiv</string>
+
+    <!-- Misc -->
+    <string name="agent_step">Schritt %1$d/%2$d</string>
+    <string name="agent_done">🏁 %1$s</string>
+    <string name="agent_error">❌ %1$s</string>
+    <string name="error_conversation">Konversation nicht gefunden.</string>
+    <string name="error_no_accounts">Keine Konten für \'%1$s\' konfiguriert.</string>
+    <string name="error_no_files">(leer)</string>
 </resources>

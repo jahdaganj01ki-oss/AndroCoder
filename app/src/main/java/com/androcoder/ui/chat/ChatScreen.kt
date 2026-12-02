@@ -40,7 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.androcoder.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.androcoder.core.model.Account
@@ -119,7 +121,7 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
                     projectId = selectedProjectId,
                 )
             }) {
-                Icon(Icons.Filled.Add, contentDescription = "Neuer Chat")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_new_chat))
             }
         }
 
@@ -128,7 +130,7 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = activeConversation?.title ?: "Chat",
+                text = activeConversation?.title ?: stringResource(R.string.nav_chat),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f),
             )
@@ -140,14 +142,14 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
                 )
             }
             IconButton(onClick = { viewModel.exportCurrent() }) {
-                Icon(Icons.Filled.Share, contentDescription = "Chat exportieren")
+                Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.cd_export))
             }
         }
 
         Box(modifier = Modifier.weight(1f)) {
             if (messages.isEmpty() && streamText.isEmpty()) {
                 Text(
-                    "Starte eine Unterhaltung. Wähle oben Provider, Modell, Account und optional ein Projekt für RAG-Kontext.",
+                    stringResource(R.string.empty_chat),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 )
@@ -188,7 +190,7 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
                             projectId = selectedProjectId,
                         )
                     }
-                }) { Text("Erneut") }
+                }) { Text(stringResource(R.string.action_retry)) }
             }
         }
 
@@ -212,17 +214,17 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = { imagePicker.launch("image/*") }) {
-                Icon(Icons.Filled.Image, contentDescription = "Bild anhängen")
+                Icon(Icons.Filled.Image, contentDescription = stringResource(R.string.cd_image))
             }
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Nachricht an die KI …") },
+                placeholder = { Text(stringResource(R.string.hint_message)) },
             )
             if (streaming) {
                 IconButton(onClick = { viewModel.stop() }) {
-                    Icon(Icons.Filled.Stop, contentDescription = "Stopp")
+                    Icon(Icons.Filled.Stop, contentDescription = stringResource(R.string.cd_stop))
                 }
             } else {
                 IconButton(onClick = {
@@ -238,7 +240,7 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
                         )
                     }
                 }) {
-                    Icon(Icons.Filled.Send, contentDescription = "Senden")
+                    Icon(Icons.Filled.Send, contentDescription = stringResource(R.string.action_send))
                 }
             }
         }
@@ -247,7 +249,7 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
     exportText?.let { text ->
         AlertDialog(
             onDismissRequest = { viewModel.clearExport() },
-            title = { Text("Chat als Markdown exportieren") },
+            title = { Text(stringResource(R.string.title_export)) },
             text = {
                 Text(
                     text = text,
@@ -261,10 +263,10 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
                         type = "text/plain"
                         putExtra(android.content.Intent.EXTRA_TEXT, text)
                     }
-                    context.startActivity(android.content.Intent.createChooser(intent, "Chat teilen"))
-                }) { Text("Teilen") }
+                    context.startActivity(android.content.Intent.createChooser(intent, stringResource(R.string.action_share)))
+                }) { Text(stringResource(R.string.action_share)) }
             },
-            dismissButton = { TextButton(onClick = { viewModel.clearExport() }) { Text("Schließen") } },
+            dismissButton = { TextButton(onClick = { viewModel.clearExport() }) { Text(stringResource(R.string.action_close)) } },
         )
     }
 }

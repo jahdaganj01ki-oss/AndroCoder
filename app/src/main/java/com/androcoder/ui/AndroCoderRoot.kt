@@ -19,6 +19,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import com.androcoder.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.androcoder.ui.accounts.AccountsScreen
@@ -41,12 +43,17 @@ fun AndroCoderRoot() {
         return
     }
 
+    val chatLabel = stringResource(R.string.nav_chat)
+    val projectsLabel = stringResource(R.string.nav_projects)
+    val agentLabel = stringResource(R.string.nav_agent)
+    val accountsLabel = stringResource(R.string.nav_accounts)
+    val settingsLabel = stringResource(R.string.nav_settings)
     val tabs = listOf(
-        Tab("chat", "Chat", Icons.Filled.Chat),
-        Tab("projects", "Projekte", Icons.Filled.Folder),
-        Tab("agent", "Agent", Icons.Filled.SmartToy),
-        Tab("accounts", "Accounts", Icons.Filled.AutoAwesome),
-        Tab("settings", "Einstellungen", Icons.Filled.Settings),
+        Tab("chat", chatLabel, Icons.Filled.Chat),
+        Tab("projects", projectsLabel, Icons.Filled.Folder),
+        Tab("agent", agentLabel, Icons.Filled.SmartToy),
+        Tab("accounts", accountsLabel, Icons.Filled.AutoAwesome),
+        Tab("settings", settingsLabel, Icons.Filled.Settings),
     )
     var selected by rememberSaveable { mutableStateOf("chat") }
     val current = selected

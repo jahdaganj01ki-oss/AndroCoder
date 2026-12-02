@@ -31,7 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.androcoder.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.androcoder.core.model.Account
@@ -46,13 +48,13 @@ fun AccountsScreen(modifier: Modifier = Modifier, viewModel: AccountsViewModel =
 
     Column(modifier = modifier.fillMaxSize().padding(12.dp)) {
         Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Accounts", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.nav_accounts), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             IconButton(onClick = { editing = null; showDialog = true }) {
-                Icon(Icons.Filled.Add, contentDescription = "Hinzufügen")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_add))
             }
         }
         if (accounts.isEmpty()) {
-            Text("Noch keine Accounts. Füge einen Provider mit API-Key hinzu.")
+            Text(stringResource(R.string.empty_accounts))
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(accounts, key = { it.id }) { acc ->
@@ -67,10 +69,10 @@ fun AccountsScreen(modifier: Modifier = Modifier, viewModel: AccountsViewModel =
                             )
                         }
                         IconButton(onClick = { editing = acc; showDialog = true }) {
-                            Icon(Icons.Filled.Edit, contentDescription = "Bearbeiten")
+                            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.cd_edit))
                         }
                         IconButton(onClick = { viewModel.delete(acc.id) }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Löschen")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.cd_delete))
                         }
                     }
                 }
@@ -98,22 +100,22 @@ private fun AccountDialog(initial: Account?, onDismiss: () -> Unit, onSave: (Acc
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Account hinzufügen" else "Account bearbeiten") },
+        title = { Text(if (initial == null) stringResource(R.string.account_add) else stringResource(R.string.account_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProviderDropdown(provider) { provider = it }
-                OutlinedTextField(label, { label = it }, label = { Text("Bezeichnung") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(label, { label = it }, label = { Text(stringResource(R.string.account_label)) }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
                     key,
                     { key = it },
-                    label = { Text("API-Key") },
+                    label = { Text(stringResource(R.string.account_api_key)) },
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(baseUrl, { baseUrl = it }, label = { Text("Base URL (optional)") }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(model, { model = it }, label = { Text("Standard-Modell") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(baseUrl, { baseUrl = it }, label = { Text(stringResource(R.string.account_base_url)) }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(model, { model = it }, label = { Text(stringResource(R.string.account_default_model)) }, modifier = Modifier.fillMaxWidth())
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Aktiv", modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.account_enabled), modifier = Modifier.weight(1f))
                     Switch(enabled, { enabled = it })
                 }
             }
@@ -134,9 +136,9 @@ private fun AccountDialog(initial: Account?, onDismiss: () -> Unit, onSave: (Acc
                     )
                 },
                 enabled = key.isNotBlank(),
-            ) { Text("Speichern") }
+            ) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 

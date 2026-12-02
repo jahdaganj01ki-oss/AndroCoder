@@ -1,0 +1,116 @@
+<resources>
+    <string name="app_name">AndroCoder</string>
+
+    <!-- Navigation -->
+    <string name="nav_chat">Chat</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_agent">Agent</string>
+    <string name="nav_accounts">Accounts</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Titles -->
+    <string name="title_settings">Settings</string>
+    <string name="title_appearance">Appearance</string>
+    <string name="title_defaults">Defaults</string>
+    <string name="title_system_prompt">System prompt</string>
+    <string name="title_agent">Agent</string>
+    <string name="title_usage">Usage (persistent)</string>
+    <string name="title_backup">Backup</string>
+    <string name="title_onboarding">Welcome to AndroCoder</string>
+    <string name="title_export">Export chat as Markdown</string>
+    <string name="title_approval">Confirm file change</string>
+
+    <!-- Actions -->
+    <string name="action_send">Send</string>
+    <string name="action_new_chat">New chat</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_export">Export</string>
+    <string name="action_share">Share</string>
+    <string name="action_close">Close</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_add">Add</string>
+    <string name="action_confirm">Approve</string>
+    <string name="action_reject">Reject</string>
+    <string name="action_start_agent">Start agent</string>
+    <string name="action_running">Running …</string>
+    <string name="action_export_backup">Export backup</string>
+    <string name="action_import_backup">Import backup</string>
+    <string name="action_save_model">Save model</string>
+    <string name="action_save_prompt">Save prompt</string>
+
+    <!-- Hints / labels -->
+    <string name="hint_message">Message the AI …</string>
+    <string name="hint_task">Task</string>
+    <string name="empty_chat">Start a conversation. Choose provider, model, account and optionally a project for RAG context above.</string>
+    <string name="empty_projects">Import a project folder to use it as context.</string>
+    <string name="empty_accounts">No accounts yet. Add a provider with an API key.</string>
+    <string name="empty_usage">No requests yet.</string>
+    <string name="label_provider">Provider</string>
+    <string name="label_model">Model</string>
+    <string name="label_account">Account</string>
+    <string name="label_project">Project (RAG)</string>
+    <string name="label_no_provider">(none / default)</string>
+    <string name="label_no_project">(no project)</string>
+    <string name="label_no_models">(no models)</string>
+    <string name="label_you">You</string>
+    <string name="label_assistant">AndroCoder</string>
+    <string name="label_tokens">↑ %1$d / ↓ %2$d tokens</string>
+    <string name="label_old">Old:</string>
+    <string name="label_new">New:</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_new_chat">Start a new chat</string>
+    <string name="cd_copy">Copy</string>
+    <string name="cd_copy_code">Copy code</string>
+    <string name="cd_stop">Stop generation</string>
+    <string name="cd_add">Add</string>
+    <string name="cd_delete">Delete</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_export">Export chat</string>
+    <string name="cd_image">Attach image</string>
+    <string name="cd_choose_provider">Choose provider</string>
+    <string name="cd_choose_model">Choose model</string>
+    <string name="cd_choose_account">Choose account</string>
+    <string name="cd_choose_project">Choose project</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_intro">Your multi-provider, multi-account AI coder — local, private, powerful.</string>
+    <string name="onboarding_step1">Step 1: Add a provider and API key under “Accounts”.</string>
+    <string name="onboarding_step2">Step 2: Choose provider, model and account in Chat.</string>
+    <string name="onboarding_step3">Step 3: Use Agent mode with sandbox for file/code tasks.</string>
+    <string name="onboarding_privacy">All keys stay encrypted on your device.</string>
+    <string name="onboarding_go">Get started</string>
+
+    <!-- Settings -->
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_dynamic_color">Dynamic color (Material You)</string>
+    <string name="settings_default_model">Default model</string>
+    <string name="settings_sandbox_shell">Allow sandbox shell</string>
+    <string name="settings_max_steps">Max steps: %1$d</string>
+    <string name="settings_token_budget">Token budget: %1$d</string>
+    <string name="settings_backup_note">API keys stay encrypted with the device keystore. Restore therefore only works on the same device.</string>
+    <string name="settings_backup_created">Backup created.</string>
+    <string name="settings_import_success">%1$d accounts imported.</string>
+    <string name="settings_import_failed">Import failed.</string>
+
+    <!-- Accounts -->
+    <string name="account_add">Add account</string>
+    <string name="account_edit">Edit account</string>
+    <string name="account_label">Label</string>
+    <string name="account_api_key">API key</string>
+    <string name="account_base_url">Base URL (optional)</string>
+    <string name="account_default_model">Default model</string>
+    <string name="account_enabled">Enabled</string>
+
+    <!-- Misc -->
+    <string name="agent_step">Step %1$d/%2$d</string>
+    <string name="agent_done">🏁 %1$s</string>
+    <string name="agent_error">❌ %1$s</string>
+    <string name="error_conversation">Conversation not found.</string>
+    <string name="error_no_accounts">No accounts configured for “%1$s”.</string>
+    <string name="error_no_files">(empty)</string>
+</resources>

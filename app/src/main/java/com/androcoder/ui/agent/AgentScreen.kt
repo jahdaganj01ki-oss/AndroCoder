@@ -32,9 +32,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.androcoder.R
 import com.androcoder.core.model.Provider
 import com.androcoder.domain.agent.AgentEvent
 import com.androcoder.domain.provider.ProviderModelCatalog
@@ -53,9 +55,9 @@ fun AgentScreen(modifier: Modifier = Modifier, viewModel: AgentViewModel = hiltV
 
     Column(modifier = modifier.fillMaxSize().padding(12.dp)) {
         Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Agent", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.nav_agent), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             if (running) {
-                IconButton(onClick = { viewModel.stop() }) { Icon(Icons.Filled.Stop, contentDescription = "Stopp") }
+                IconButton(onClick = { viewModel.stop() }) { Icon(Icons.Filled.Stop, contentDescription = stringResource(R.string.cd_stop)) }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -65,7 +67,7 @@ fun AgentScreen(modifier: Modifier = Modifier, viewModel: AgentViewModel = hiltV
                     value = Provider.fromId(provider).displayName,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Provider") },
+                    label = { Text(stringResource(R.string.label_provider)) },
                     trailingIcon = {
                         IconButton(onClick = { providerExpanded = !providerExpanded }) {
                             Icon(Icons.Filled.ArrowDropDown, contentDescription = "Provider wählen")
@@ -88,7 +90,7 @@ fun AgentScreen(modifier: Modifier = Modifier, viewModel: AgentViewModel = hiltV
                     value = models.firstOrNull { it.id == model }?.name ?: model,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Modell") },
+                    label = { Text(stringResource(R.string.label_model)) },
                     trailingIcon = {
                         IconButton(onClick = { modelExpanded = !modelExpanded }) {
                             Icon(Icons.Filled.ArrowDropDown, contentDescription = "Modell wählen")
@@ -109,7 +111,7 @@ fun AgentScreen(modifier: Modifier = Modifier, viewModel: AgentViewModel = hiltV
         OutlinedTextField(
             task,
             { task = it },
-            label = { Text("Aufgabe") },
+            label = { Text(stringResource(R.string.hint_task)) },
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             minLines = 2,
         )
@@ -117,7 +119,7 @@ fun AgentScreen(modifier: Modifier = Modifier, viewModel: AgentViewModel = hiltV
             onClick = { viewModel.run(provider, model, conversationId = 1L, task) },
             enabled = !running && task.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
-        ) { Text(if (running) "Läuft …" else "Agent starten") }
+        ) { Text(if (running) stringResource(R.string.action_running) else stringResource(R.string.action_start_agent)) }
 
         LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(events) { ev -> EventCard(ev) }
@@ -127,18 +129,18 @@ fun AgentScreen(modifier: Modifier = Modifier, viewModel: AgentViewModel = hiltV
     pendingApproval?.let { req ->
         AlertDialog(
             onDismissRequest = { viewModel.reject() },
-            title = { Text("Dateiänderung bestätigen") },
+            title = { Text(stringResource(R.string.title_approval)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text("Datei: ${req.path}", style = MaterialTheme.typography.labelSmall)
-                    Text("Alt:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.label_old), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                     Text(req.oldContent.take(800), style = MaterialTheme.typography.labelSmall)
-                    Text("Neu:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.label_new), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(req.newContent.take(800), style = MaterialTheme.typography.labelSmall)
                 }
             },
-            confirmButton = { TextButton(onClick = { viewModel.approve() }) { Text("Bestätigen") } },
-            dismissButton = { TextButton(onClick = { viewModel.reject() }) { Text("Ablehnen") } },
+            confirmButton = { TextButton(onClick = { viewModel.approve() }) { Text(stringResource(R.string.action_confirm)) } },
+            dismissButton = { TextButton(onClick = { viewModel.reject() }) { Text(stringResource(R.string.action_reject)) } },
         )
     }
 }
@@ -148,12 +150,12 @@ private fun EventCard(ev: AgentEvent) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(10.dp)) {
             when (ev) {
-                is AgentEvent.Step -> Text("Schritt ${ev.index}/${ev.maxSteps}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                is AgentEvent.Step -> Text(stringResource(R.string.agent_step, ev.index, ev.maxSteps), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 is AgentEvent.Text -> Text(ev.delta, style = MaterialTheme.typography.bodyLarge)
                 is AgentEvent.ToolCall -> Text("🔧 ${ev.tool} ${ev.args}", style = MaterialTheme.typography.labelSmall)
                 is AgentEvent.ToolResult -> Text(if (ev.ok) "✅ ${ev.tool}" else "⚠️ ${ev.tool}", style = MaterialTheme.typography.labelSmall, color = if (ev.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-                is AgentEvent.Done -> Text("🏁 ${ev.reason}", style = MaterialTheme.typography.labelSmall)
-                is AgentEvent.Error -> Text("❌ ${ev.message}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                is AgentEvent.Done -> Text(stringResource(R.string.agent_done, ev.reason), style = MaterialTheme.typography.labelSmall)
+                is AgentEvent.Error -> Text(stringResource(R.string.agent_error, ev.message), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
             }
         }
     }

@@ -12,8 +12,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.androcoder.R
 
 @Composable
 fun OnboardingScreen(onDone: () -> Unit) {
@@ -24,14 +26,14 @@ fun OnboardingScreen(onDone: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Willkommen bei AndroCoder", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Dein Multi-Provider-Multi-Account KI-Coder — lokal, privat, mächtig.")
-        Text("Schritt 1: Lege unter „Accounts“ einen Provider und einen API-Key an.")
-        Text("Schritt 2: Wähle im Chat Provider, Modell und Account.")
-        Text("Schritt 3: Für Datei-/Code-Aufgaben nutze den Agent-Modus mit Sandbox.")
-        Text("Alle Schlüssel bleiben verschlüsselt auf deinem Gerät.")
+        Text(stringResource(R.string.title_onboarding), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.onboarding_intro))
+        Text(stringResource(R.string.onboarding_step1))
+        Text(stringResource(R.string.onboarding_step2))
+        Text(stringResource(R.string.onboarding_step3))
+        Text(stringResource(R.string.onboarding_privacy))
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-            Text("Los geht's")
+            Text(stringResource(R.string.onboarding_go))
         }
     }
 }
