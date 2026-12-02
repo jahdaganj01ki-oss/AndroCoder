@@ -21,6 +21,7 @@ abstract class AndroCoderDatabase : RoomDatabase() {
     abstract fun conversationDao(): ConversationDao
     abstract fun messageDao(): MessageDao
     abstract fun projectDao(): ProjectDao
+    abstract fun usageDao(): UsageDao
 
     companion object {
         fun build(context: Context): AndroCoderDatabase =
