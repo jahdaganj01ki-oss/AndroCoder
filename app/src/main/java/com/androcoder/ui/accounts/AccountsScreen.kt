@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
@@ -143,16 +144,20 @@ private fun AccountDialog(initial: Account?, onDismiss: () -> Unit, onSave: (Acc
 @Composable
 private fun ProviderDropdown(selected: String, onSelect: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    androidx.compose.material3.ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = Provider.fromId(selected).displayName,
             onValueChange = {},
             readOnly = true,
             label = { Text("Provider") },
-            trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth(),
+            trailingIcon = {
+                IconButton(onClick = { expanded = !expanded }) {
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = "Provider wählen")
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
         )
-        androidx.compose.material3.ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        androidx.compose.material3.DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             Provider.entries.forEach { p ->
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(p.displayName) },

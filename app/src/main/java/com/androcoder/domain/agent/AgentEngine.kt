@@ -60,10 +60,10 @@ class AgentEngine @Inject constructor(
         }
         val root = sandboxTools.rootFor(conversationId)
         val tools: List<AgentTool> = buildList {
-            add(sandboxTools.ListDir(root))
-            add(sandboxTools.ReadFile(root))
-            add(sandboxTools.WriteFile(root))
-            if (settings.agentSandboxShell) add(sandboxTools.Shell(root, true))
+            add(SandboxTools.ListDir(root))
+            add(SandboxTools.ReadFile(root))
+            add(SandboxTools.WriteFile(root))
+            if (settings.agentSandboxShell) add(SandboxTools.Shell(root, true))
         }
         val router = FallbackRouter(::providerFor, accountManager)
 

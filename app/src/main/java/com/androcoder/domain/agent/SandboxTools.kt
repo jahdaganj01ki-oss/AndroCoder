@@ -69,9 +69,9 @@ class SandboxTools @Inject constructor(
 
     fun rootFor(conversationId: Long): File =
         File(context.filesDir, "sandbox/sandbox-$conversationId").apply { mkdirs() }
+}
 
-    private fun resolve(root: File, rel: String): File {
-        val f = File(root, rel)
-        return if (f.isAbsolute) f else File(root, rel).canonicalFile
-    }
+private fun resolve(root: File, rel: String): File {
+    val f = File(root, rel)
+    return if (f.isAbsolute) f else File(root, rel).canonicalFile
 }
