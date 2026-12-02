@@ -1,6 +1,5 @@
 package com.androcoder.domain.provider
 
-import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Metadaten zu einem Modell: ID, Anzeigename, Kontextfenster, ungefähre Kosten pro 1k Token. */
@@ -18,7 +17,7 @@ data class ModelInfo(
         werden (self-hosted / OpenRouter).
  */
 @Singleton
-class ProviderModelCatalog @Inject constructor() {
+class ProviderModelCatalog constructor() {
 
     private val models: Map<String, List<ModelInfo>> = mapOf(
         "openai" to listOf(
