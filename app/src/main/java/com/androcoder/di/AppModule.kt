@@ -6,6 +6,7 @@ import com.androcoder.data.db.AndroCoderDatabase
 import com.androcoder.data.db.ConversationDao
 import com.androcoder.data.db.MessageDao
 import com.androcoder.data.db.ProjectDao
+import com.androcoder.domain.provider.ProviderModelCatalog
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -21,6 +22,10 @@ object AppModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AndroCoderDatabase =
         AndroCoderDatabase.build(context)
+
+    @Provides
+    @Singleton
+    fun provideModelCatalog(): ProviderModelCatalog = ProviderModelCatalog()
 
     @Provides fun provideAccountDao(db: AndroCoderDatabase): AccountDao = db.accountDao()
     @Provides fun provideConversationDao(db: AndroCoderDatabase): ConversationDao = db.conversationDao()
