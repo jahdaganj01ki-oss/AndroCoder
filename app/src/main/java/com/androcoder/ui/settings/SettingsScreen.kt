@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val usage by viewModel.usage.collectAsStateWithLifecycle()
     var systemPrompt by remember(settings.systemPrompt) { mutableStateOf(settings.systemPrompt) }
     var defModel by remember(settings.defaultModel) { mutableStateOf(settings.defaultModel) }
 
@@ -80,13 +81,16 @@ fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel) 
         Text("Max. Schritte: ${settings.agentMaxSteps}", style = MaterialTheme.typography.labelSmall)
         Text("Token-Budget: ${settings.agentTokenBudget}", style = MaterialTheme.typography.labelSmall)
 
-        Text("Nutzung (diese Sitzung)", style = MaterialTheme.typography.titleLarge)
-        val usage = viewModel.tokenCostTracker.snapshot()
+        Text("Nutzung (persistent)", style = MaterialTheme.typography.titleLarge)
         if (usage.isEmpty()) {
             Text("Noch keine Anfragen.")
         } else {
-            usage.forEach { (key, u) ->
-                Text("$key · ${u.requests} Req · in ${u.inputTokens} / out ${u.outputTokens}", style = MaterialTheme.typography.labelSmall)
+            usage.forEach { u ->
+                val cost = u.inputTokens * 0.00015 + u.outputTokens * 0.0006
+                Text(
+                    "${u.providerId} · ${u.model} · ${u.requests} Req · ↑ ${u.inputTokens} / ↓ ${u.outputTokens} Tok · ~$${"%.4f".format(cost)}",
+                    style = MaterialTheme.typography.labelSmall,
+                )
             }
         }
     }

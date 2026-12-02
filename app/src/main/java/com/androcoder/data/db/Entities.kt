@@ -49,3 +49,15 @@ data class ProjectEntity(
     val rootUri: String,
     val createdAt: Long = System.currentTimeMillis(),
 )
+
+@Entity(tableName = "usage")
+data class UsageEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val providerId: String,
+    val model: String,
+    val accountId: Long,
+    var inputTokens: Long = 0,
+    var outputTokens: Long = 0,
+    var requests: Long = 0,
+    val lastUpdated: Long = System.currentTimeMillis(),
+)

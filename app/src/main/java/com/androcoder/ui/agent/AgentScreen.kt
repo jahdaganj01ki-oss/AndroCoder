@@ -1,6 +1,7 @@
 package com.androcoder.ui.agent
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,10 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,16 +31,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.androcoder.core.model.Provider
 import com.androcoder.domain.agent.AgentEvent
+import com.androcoder.domain.provider.ProviderModelCatalog
 
 @Composable
 fun AgentScreen(modifier: Modifier = Modifier, viewModel: AgentViewModel = hiltViewModel()) {
     val events by viewModel.events.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
+    val catalog = remember { ProviderModelCatalog() }
 
     var provider by remember { mutableStateOf("openai") }
-    var model by remember { mutableStateOf("gpt-4o-mini") }
+    var model by remember { mutableStateOf(catalog.defaultFor("openai")) }
     var task by remember { mutableStateOf("") }
+    val models = catalog.modelsFor(provider)
 
     Column(modifier = modifier.fillMaxSize().padding(12.dp)) {
         Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -47,8 +54,52 @@ fun AgentScreen(modifier: Modifier = Modifier, viewModel: AgentViewModel = hiltV
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedTextField(provider, { provider = it }, label = { Text("Provider-ID") }, modifier = Modifier.weight(1f))
-            OutlinedTextField(model, { model = it }, label = { Text("Modell") }, modifier = Modifier.weight(1f))
+            var providerExpanded by remember { mutableStateOf(false) }
+            Box(modifier = Modifier.weight(1f)) {
+                OutlinedTextField(
+                    value = Provider.fromId(provider).displayName,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Provider") },
+                    trailingIcon = {
+                        IconButton(onClick = { providerExpanded = !providerExpanded }) {
+                            Icon(Icons.Filled.ArrowDropDown, contentDescription = "Provider wählen")
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                DropdownMenu(expanded = providerExpanded, onDismissRequest = { providerExpanded = false }) {
+                    Provider.entries.forEach { p ->
+                        DropdownMenuItem(
+                            text = { Text(p.displayName) },
+                            onClick = { provider = p.id; model = catalog.defaultFor(p.id); providerExpanded = false },
+                        )
+                    }
+                }
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                var modelExpanded by remember { mutableStateOf(false) }
+                OutlinedTextField(
+                    value = models.firstOrNull { it.id == model }?.name ?: model,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Modell") },
+                    trailingIcon = {
+                        IconButton(onClick = { modelExpanded = !modelExpanded }) {
+                            Icon(Icons.Filled.ArrowDropDown, contentDescription = "Modell wählen")
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                DropdownMenu(expanded = modelExpanded, onDismissRequest = { modelExpanded = false }) {
+                    models.forEach { m ->
+                        DropdownMenuItem(
+                            text = { Text(m.name) },
+                            onClick = { model = m.id; modelExpanded = false },
+                        )
+                    }
+                }
+            }
         }
         OutlinedTextField(
             task,

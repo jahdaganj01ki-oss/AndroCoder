@@ -11,8 +11,9 @@ import androidx.room.RoomDatabase
         ConversationEntity::class,
         MessageEntity::class,
         ProjectEntity::class,
+        UsageEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class AndroCoderDatabase : RoomDatabase() {

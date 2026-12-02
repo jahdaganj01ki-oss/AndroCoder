@@ -4,7 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.androcoder.data.repository.AppSettings
 import com.androcoder.data.repository.SettingsRepository
-import com.androcoder.domain.provider.TokenCostTracker
+import com.androcoder.data.repository.UsageRepository
+import com.androcoder.data.repository.UsageStats
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,11 +16,14 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
-    val tokenCostTracker: TokenCostTracker,
+    private val usageRepository: UsageRepository,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
+
+    val usage: StateFlow<List<UsageStats>> = usageRepository.observeAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun setThemeMode(value: String) = viewModelScope.launch { settingsRepository.setThemeMode(value) }
     fun setDynamicColor(value: Boolean) = viewModelScope.launch { settingsRepository.setDynamicColor(value) }

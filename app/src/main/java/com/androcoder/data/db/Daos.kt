@@ -77,6 +77,21 @@ interface MessageDao {
 }
 
 @Dao
+interface UsageDao {
+    @Query("SELECT * FROM usage ORDER BY requests DESC")
+    fun observeAll(): Flow<List<UsageEntity>>
+
+    @Query("SELECT * FROM usage WHERE providerId = :providerId AND model = :model AND accountId = :accountId")
+    suspend fun get(providerId: String, model: String, accountId: Long): UsageEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(usage: UsageEntity): Long
+
+    @Update
+    suspend fun update(usage: UsageEntity)
+}
+
+@Dao
 interface ProjectDao {
     @Query("SELECT * FROM projects ORDER BY createdAt DESC")
     fun observeAll(): Flow<List<ProjectEntity>>
