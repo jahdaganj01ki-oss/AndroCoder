@@ -53,8 +53,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = javaVersion.VERSION_17
-        targetCompatibility = javaVersion.VERSION_17
+        sourceCompatibility = org.gradle.api.JavaVersion.VERSION_17
+        targetCompatibility = org.gradle.api.JavaVersion.VERSION_17
     }
 
     kotlinOptions {
