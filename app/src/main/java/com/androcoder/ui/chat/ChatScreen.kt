@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -23,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +44,7 @@ import com.androcoder.core.model.Account
 import com.androcoder.core.model.Conversation
 import com.androcoder.core.model.Project
 import com.androcoder.core.model.Provider
+import com.androcoder.core.model.Role
 import com.androcoder.domain.provider.ModelInfo
 import com.androcoder.ui.chat.components.MessageBubble
 import com.androcoder.ui.chat.components.StreamingBubble
@@ -49,7 +56,9 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
     val streaming by viewModel.streaming.collectAsStateWithLifecycle()
     val streamText by viewModel.streamText.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
+    val exportText by viewModel.exportText.collectAsStateWithLifecycle()
     val activeId by viewModel.activeId.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val projects by viewModel.projects.collectAsStateWithLifecycle()
     val selectedProjectId by viewModel.selectedProjectId.collectAsStateWithLifecycle()
 
@@ -123,6 +132,9 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
+            IconButton(onClick = { viewModel.exportCurrent() }) {
+                Icon(Icons.Filled.Share, contentDescription = "Chat exportieren")
+            }
         }
 
         Box(modifier = Modifier.weight(1f)) {
@@ -146,13 +158,31 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
             }
         }
 
-        error?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.padding(vertical = 4.dp),
-            )
+        error?.let { err ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    err,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = {
+                    val lastUser = messages.lastOrNull { it.role == Role.USER }?.content
+                    viewModel.clearError()
+                    if (!lastUser.isNullOrBlank()) {
+                        viewModel.send(
+                            lastUser,
+                            providerId = selectedProvider,
+                            modelId = selectedModel,
+                            accountId = selectedAccountId,
+                            projectId = selectedProjectId,
+                        )
+                    }
+                }) { Text("Erneut") }
+            }
         }
 
         Row(
@@ -187,6 +217,30 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
                 }
             }
         }
+    }
+
+    exportText?.let { text ->
+        AlertDialog(
+            onDismissRequest = { viewModel.clearExport() },
+            title = { Text("Chat als Markdown exportieren") },
+            text = {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(android.content.Intent.EXTRA_TEXT, text)
+                    }
+                    context.startActivity(android.content.Intent.createChooser(intent, "Chat teilen"))
+                }) { Text("Teilen") }
+            },
+            dismissButton = { TextButton(onClick = { viewModel.clearExport() }) { Text("Schließen") } },
+        )
     }
 }
 

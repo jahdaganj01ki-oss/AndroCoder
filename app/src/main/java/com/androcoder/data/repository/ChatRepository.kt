@@ -59,6 +59,24 @@ class ChatRepository @Inject constructor(
     suspend fun getMessages(conversationId: Long): List<ChatMessage> =
         messageDao.getForConversation(conversationId).map { it.toDomain() }
 
+    /** Exportiert eine Konversation als Markdown (für Share/Backup). */
+    suspend fun exportConversation(conversationId: Long): String {
+        val conv = getConversation(conversationId)
+        val msgs = getMessages(conversationId)
+        return buildString {
+            append("# ").append(conv?.title ?: "Chat").append('\n')
+            append("_Export: ").append(java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.GERMANY).format(java.util.Date())).append("_\n\n")
+            msgs.forEach { m ->
+                val who = if (m.role == Role.USER) "**Du**" else "**AndroCoder**"
+                append("## ").append(who)
+                if (m.model != null) append(" (`").append(m.model).append("`)")
+                append('\n')
+                append(m.attachments.joinToString("\n") { "> 📎 ${it.name}" }).append('\n')
+                append(m.content).append("\n\n")
+            }
+        }
+    }
+
     suspend fun addUserMessage(conversationId: Long, text: String): Long =
         addMessage(ChatMessage(conversationId = conversationId, role = Role.USER, content = text))
 }

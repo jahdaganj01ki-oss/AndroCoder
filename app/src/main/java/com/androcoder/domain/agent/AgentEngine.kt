@@ -63,6 +63,7 @@ class AgentEngine @Inject constructor(
             add(SandboxTools.ListDir(root))
             add(SandboxTools.ReadFile(root))
             add(SandboxTools.WriteFile(root))
+            add(SandboxTools.UndoFile(root))
             if (settings.agentSandboxShell) add(SandboxTools.Shell(root, true))
         }
         val router = FallbackRouter(::providerFor, accountManager)

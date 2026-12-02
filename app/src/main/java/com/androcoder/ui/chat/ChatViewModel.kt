@@ -54,6 +54,9 @@ class ChatViewModel @Inject constructor(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
+    private val _exportText = MutableStateFlow<String?>(null)
+    val exportText: StateFlow<String?> = _exportText.asStateFlow()
+
     private val _selectedProjectId = MutableStateFlow<Long?>(null)
     val selectedProjectId: StateFlow<Long?> = _selectedProjectId.asStateFlow()
 
@@ -135,6 +138,16 @@ class ChatViewModel @Inject constructor(
     }
 
     fun deleteConversation(id: Long) = viewModelScope.launch { chatRepository.deleteConversation(id) }
+
+    fun exportCurrent() {
+        val id = _activeId.value
+        if (id == 0L) return
+        viewModelScope.launch { _exportText.value = chatRepository.exportConversation(id) }
+    }
+
+    fun clearExport() { _exportText.value = null }
+
+    fun clearError() { _error.value = null }
 
     fun accountsForProvider(providerId: String): StateFlow<List<Account>> {
         return accountRepository.observeAll().map { it.filter { it.providerId == providerId } }
