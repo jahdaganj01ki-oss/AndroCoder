@@ -65,6 +65,7 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
     val pendingAttachments by viewModel.pendingAttachments.collectAsStateWithLifecycle()
     val activeId by viewModel.activeId.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val shareLabel = stringResource(R.string.action_share)
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) viewModel.addImage(uri)
     }
@@ -263,7 +264,7 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
                         type = "text/plain"
                         putExtra(android.content.Intent.EXTRA_TEXT, text)
                     }
-                    context.startActivity(android.content.Intent.createChooser(intent, stringResource(R.string.action_share)))
+                    context.startActivity(android.content.Intent.createChooser(intent, shareLabel))
                 }) { Text(stringResource(R.string.action_share)) }
             },
             dismissButton = { TextButton(onClick = { viewModel.clearExport() }) { Text(stringResource(R.string.action_close)) } },
