@@ -16,6 +16,7 @@ import com.androcoder.domain.provider.ChatProvider
 import com.androcoder.domain.provider.ChatRequest
 import com.androcoder.domain.provider.FallbackRouter
 import com.androcoder.domain.provider.ModelInfo
+import com.androcoder.domain.provider.ProviderModelCatalog
 import com.androcoder.domain.provider.ProviderMessage
 import com.androcoder.domain.provider.TokenCostTracker
 import com.androcoder.domain.rag.RagService
@@ -80,7 +81,7 @@ class ChatService @Inject constructor(
         conversation.projectId?.let { projectId ->
             projectRepository.getById(projectId)?.let { project ->
                 val ragContext = ragService.contextFor(project, userText)
-                if (ragContext.isNotNullAndNotEmpty()) {
+                if (ragContext?.isNotBlank() == true) {
                     systemPrompt = buildString {
                         append(systemPrompt)
                         append("\n\n# Relevanter Projekt-Kontext (RAG):\n")

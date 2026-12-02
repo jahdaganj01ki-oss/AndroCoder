@@ -34,10 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.androcoder.core.model.Account
 import com.androcoder.core.model.Conversation
 import com.androcoder.core.model.Project
 import com.androcoder.core.model.Provider
-import com.androcoder.domain.provider.Account
 import com.androcoder.domain.provider.ModelInfo
 import com.androcoder.ui.chat.components.MessageBubble
 import com.androcoder.ui.chat.components.StreamingBubble

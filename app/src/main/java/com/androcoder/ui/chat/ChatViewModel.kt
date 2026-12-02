@@ -2,6 +2,7 @@ package com.androcoder.ui.chat
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.androcoder.core.model.Account
 import com.androcoder.core.model.ChatMessage
 import com.androcoder.core.model.Conversation
 import com.androcoder.core.model.Project
@@ -10,7 +11,6 @@ import com.androcoder.data.repository.ChatRepository
 import com.androcoder.data.repository.ProjectRepository
 import com.androcoder.data.repository.SettingsRepository
 import com.androcoder.domain.chat.ChatService
-import com.androcoder.domain.provider.Account
 import com.androcoder.domain.provider.ChatChunk
 import com.androcoder.domain.provider.ModelInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
