@@ -1,5 +1,7 @@
 package com.androcoder.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,13 +17,16 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -30,6 +35,34 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val usage by viewModel.usage.collectAsStateWithLifecycle()
+    val backupJson by viewModel.backupJson.collectAsStateWithLifecycle()
+    val backupStatus by viewModel.backupStatus.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var exportTriggered by remember { mutableStateOf(false) }
+
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            viewModel.backupJson.value?.let { json ->
+                context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+            }
+        }
+        exportTriggered = false
+        viewModel.clearBackup()
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val text = context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
+            if (!text.isNullOrBlank()) viewModel.importBackup(text)
+        }
+    }
+
+    LaunchedEffect(backupJson) {
+        if (backupJson != null && !exportTriggered) {
+            exportTriggered = true
+            exportLauncher.launch("androcoder-backup.json")
+        }
+    }
+
     var systemPrompt by remember(settings.systemPrompt) { mutableStateOf(settings.systemPrompt) }
     var defModel by remember(settings.defaultModel) { mutableStateOf(settings.defaultModel) }
 
@@ -93,5 +126,17 @@ fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel) 
                 )
             }
         }
+
+        Text("Backup", style = MaterialTheme.typography.titleLarge)
+        Text(
+            "API-Keys bleiben mit dem Geräte-Keystore verschlüsselt. Restore funktioniert daher nur auf demselben Gerät.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { viewModel.exportBackup() }) { Text("Backup exportieren") }
+            TextButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/plain")) }) { Text("Backup importieren") }
+        }
+        backupStatus?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
     }
 }

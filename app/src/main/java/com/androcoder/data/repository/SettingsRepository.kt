@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -67,4 +68,30 @@ class SettingsRepository @Inject constructor(
     suspend fun setAgentMaxSteps(value: Int) = context.dataStore.edit { it[Keys.AGENT_STEPS] = value }
     suspend fun setAgentTokenBudget(value: Int) = context.dataStore.edit { it[Keys.AGENT_BUDGET] = value }
     suspend fun setAgentSandboxShell(value: Boolean) = context.dataStore.edit { it[Keys.AGENT_SHELL] = value }
+
+    suspend fun snapshot(): AppSettings = context.dataStore.data.map { p ->
+        AppSettings(
+            onboardingDone = p[Keys.ONBOARDING] ?: false,
+            themeMode = p[Keys.THEME] ?: "system",
+            dynamicColor = p[Keys.DYNAMIC] ?: true,
+            defaultProviderId = p[Keys.DEF_PROVIDER] ?: "openai",
+            defaultModel = p[Keys.DEF_MODEL] ?: "",
+            systemPrompt = p[Keys.SYSTEM] ?: AppSettings().systemPrompt,
+            agentMaxSteps = p[Keys.AGENT_STEPS] ?: 25,
+            agentTokenBudget = p[Keys.AGENT_BUDGET] ?: 200_000,
+            agentSandboxShell = p[Keys.AGENT_SHELL] ?: true,
+        )
+    }.first()
+
+    suspend fun restore(s: AppSettings) = context.dataStore.edit { p ->
+        p[Keys.ONBOARDING] = s.onboardingDone
+        p[Keys.THEME] = s.themeMode
+        p[Keys.DYNAMIC] = s.dynamicColor
+        p[Keys.DEF_PROVIDER] = s.defaultProviderId
+        p[Keys.DEF_MODEL] = s.defaultModel
+        p[Keys.SYSTEM] = s.systemPrompt
+        p[Keys.AGENT_STEPS] = s.agentMaxSteps
+        p[Keys.AGENT_BUDGET] = s.agentTokenBudget
+        p[Keys.AGENT_SHELL] = s.agentSandboxShell
+    }
 }
