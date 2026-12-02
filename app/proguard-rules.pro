@@ -22,7 +22,7 @@
 -dontwarn io.ktor.**
 
 # Room
--keep class * extends androidx.room.RoomDatabase { <init>; }
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
 
 # Keep line numbers for readable crash reports
 -keepattributes SourceFile,LineNumberTable
