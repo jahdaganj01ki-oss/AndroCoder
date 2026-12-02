@@ -34,7 +34,7 @@ fun MarkdownText(content: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         segments.forEach { seg ->
             when (seg) {
-                is Segment.Code -> CodeBlock(seg.body)
+                is Segment.Code -> CodeBlock(seg.body, seg.language)
                 is Segment.Text -> if (seg.body.isNotBlank()) {
                     Text(text = seg.body.trim(), style = MaterialTheme.typography.bodyLarge)
                 }
@@ -44,33 +44,41 @@ fun MarkdownText(content: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CodeBlock(code: String) {
+private fun CodeBlock(code: String, language: String) {
     val clipboard = LocalClipboardManager.current
+    val isMermaid = language.equals("mermaid", ignoreCase = true)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(CodeBg)
+            .background(if (isMermaid) MaterialTheme.colorScheme.primaryContainer else CodeBg)
             .padding(8.dp),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Column {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (isMermaid) "📊 Mermaid-Diagramm" else if (language.isNotBlank()) "[$language]" else "[Code]",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isMermaid) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { clipboard.setText(AnnotatedString(code)) }) {
+                    Icon(Icons.Filled.ContentCopy, contentDescription = "Code kopieren")
+                }
+            }
             Text(
                 text = code,
                 fontFamily = FontFamily.Monospace,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
+                color = if (isMermaid) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
             )
-            IconButton(onClick = { clipboard.setText(AnnotatedString(code)) }) {
-                Icon(Icons.Filled.ContentCopy, contentDescription = "Code kopieren")
-            }
         }
     }
 }
 
 private sealed interface Segment {
     data class Text(val body: String) : Segment
-    data class Code(val body: String) : Segment
+    data class Code(val body: String, val language: String = "") : Segment
 }
 
 private fun splitCodeFences(content: String): List<Segment> {
@@ -78,8 +86,11 @@ private fun splitCodeFences(content: String): List<Segment> {
     val parts = content.split("```")
     parts.forEachIndexed { index, part ->
         if (index % 2 == 1) {
-            val body = part.lineSequence().drop(1).joinToString("\n").trim('\n')
-            result += Segment.Code(if (body.isBlank()) part.trim() else body)
+            val lines = part.lineSequence().toList()
+            val first = lines.firstOrNull()?.trim().orEmpty()
+            val language = if (first.matches(Regex("^[a-zA-Z0-9_+-]{1,20}$"))) first else ""
+            val body = if (language.isNotBlank()) lines.drop(1).joinToString("\n") else part
+            result += Segment.Code(body.trim('\n'), language)
         } else {
             result += Segment.Text(part)
         }
