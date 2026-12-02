@@ -7,9 +7,10 @@ enum class Role { SYSTEM, USER, ASSISTANT, TOOL }
 @Serializable
 data class Attachment(
     val name: String,
-    val uri: String,
+    val uri: String = "",
     val mimeType: String? = null,
     val textContent: String? = null,
+    val imageBase64: String? = null,
 )
 
 @Serializable

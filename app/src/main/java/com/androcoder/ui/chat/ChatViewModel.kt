@@ -3,6 +3,7 @@ package com.androcoder.ui.chat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.androcoder.core.model.Account
+import com.androcoder.core.model.Attachment
 import com.androcoder.core.model.ChatMessage
 import com.androcoder.core.model.Conversation
 import com.androcoder.core.model.Project
@@ -60,6 +61,22 @@ class ChatViewModel @Inject constructor(
     private val _selectedProjectId = MutableStateFlow<Long?>(null)
     val selectedProjectId: StateFlow<Long?> = _selectedProjectId.asStateFlow()
 
+    private val _pendingAttachments = MutableStateFlow<List<Attachment>>(emptyList())
+    val pendingAttachments: StateFlow<List<Attachment>> = _pendingAttachments.asStateFlow()
+
+    fun addImage(uri: android.net.Uri) {
+        val b64 = projectRepository.readImageBase64(uri) ?: return
+        val name = projectRepository.queryName(uri) ?: "image.jpg"
+        _pendingAttachments.value = _pendingAttachments.value + Attachment(
+            name = name,
+            uri = uri.toString(),
+            mimeType = "image/jpeg",
+            imageBase64 = b64,
+        )
+    }
+
+    fun clearAttachments() { _pendingAttachments.value = emptyList() }
+
     private var job: Job? = null
 
     fun selectConversation(id: Long) {
@@ -100,11 +117,14 @@ class ChatViewModel @Inject constructor(
         modelId: String = "",
         accountId: Long? = null,
         projectId: Long? = null,
+        attachments: List<Attachment> = emptyList(),
     ) {
         if (text.isBlank() || _streaming.value) return
         _streaming.value = true
         _streamText.value = ""
         _error.value = null
+        val pending = attachments.ifEmpty { _pendingAttachments.value }
+        _pendingAttachments.value = emptyList()
         job = viewModelScope.launch {
             var id = _activeId.value
             if (id == 0L) {
@@ -121,7 +141,12 @@ class ChatViewModel @Inject constructor(
             } else if (projectId != null) {
                 viewModelScope.launch { chatRepository.setProject(id, projectId) }
             }
-            chatService.respond(id, text, overrideModel = modelId.takeIf { it.isNotBlank() }).collect { chunk ->
+            chatService.respond(
+                id,
+                text,
+                overrideModel = modelId.takeIf { it.isNotBlank() },
+                attachments = pending,
+            ).collect { chunk ->
                 when (chunk) {
                     is ChatChunk.Delta -> _streamText.value += chunk.text
                     is ChatChunk.Error -> _error.value = chunk.message

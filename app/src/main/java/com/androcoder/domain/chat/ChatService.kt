@@ -57,6 +57,7 @@ class ChatService @Inject constructor(
         conversationId: Long,
         userText: String,
         overrideModel: String? = null,
+        attachments: List<com.androcoder.core.model.Attachment> = emptyList(),
     ): Flow<ChatChunk> = flow {
         val conversation = chatRepository.getConversation(conversationId)
             ?: run { emit(ChatChunk.Error("Konversation nicht gefunden.")); return@flow }
@@ -71,8 +72,8 @@ class ChatService @Inject constructor(
             ?: modelCatalog.defaultFor(providerId)
             ?: "gpt-4o-mini"
 
-        // Persist the user turn.
-        chatRepository.addUserMessage(conversationId, userText)
+        // Persist the user turn (with optional image attachments).
+        chatRepository.addUserMessage(conversationId, userText, attachments)
 
         val history = chatRepository.getMessages(conversationId)
 

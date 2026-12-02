@@ -77,6 +77,16 @@ class ChatRepository @Inject constructor(
         }
     }
 
-    suspend fun addUserMessage(conversationId: Long, text: String): Long =
-        addMessage(ChatMessage(conversationId = conversationId, role = Role.USER, content = text))
+    suspend fun addUserMessage(
+        conversationId: Long,
+        text: String,
+        attachments: List<com.androcoder.core.model.Attachment> = emptyList(),
+    ): Long = addMessage(
+        ChatMessage(
+            conversationId = conversationId,
+            role = Role.USER,
+            content = text,
+            attachments = attachments,
+        ),
+    )
 }

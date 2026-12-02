@@ -19,6 +19,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -90,13 +91,20 @@ class OpenAICompatibleProvider @Inject constructor(
             Role.ASSISTANT -> "assistant"
             Role.TOOL -> "tool"
         }
+        val images = m.attachments.mapNotNull { it.imageBase64 }
         val textAttachments = m.attachments.mapNotNull { it.textContent }
-        return if (textAttachments.isEmpty()) {
+        return if (images.isEmpty() && textAttachments.isEmpty()) {
             OARequestMessage(role, JsonPrimitive(m.content))
         } else {
             val content = buildJsonArray {
                 addJsonObject { put("type", "text"); put("text", m.content) }
                 textAttachments.forEach { t -> addJsonObject { put("type", "text"); put("text", t) } }
+                images.forEach { b64 ->
+                    addJsonObject {
+                        put("type", "image_url")
+                        putJsonObject("image_url") { put("url", "data:image/jpeg;base64,$b64") }
+                    }
+                }
             }
             OARequestMessage(role, content)
         }

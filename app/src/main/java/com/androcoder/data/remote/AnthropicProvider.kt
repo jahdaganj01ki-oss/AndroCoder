@@ -40,18 +40,30 @@ class AnthropicProvider @Inject constructor(
                 put("stream", true)
                 put("temperature", request.temperature)
                 request.systemPrompt?.takeIf { it.isNotBlank() }?.let { put("system", it) }
-                val arr = buildJsonArray {
+                put("messages", buildJsonArray {
                     request.messages.filter { it.role != Role.SYSTEM }.forEach { m ->
                         add(buildJsonObject {
                             put("role", if (m.role == Role.ASSISTANT) "assistant" else "user")
-                            putJsonObject("content") {
-                                put("type", "text")
-                                put("text", m.content)
+                            val parts = buildJsonArray {
+                                add(buildJsonObject {
+                                    put("type", "text")
+                                    put("text", m.content)
+                                })
+                                m.attachments.mapNotNull { it.imageBase64 }.forEach { b64 ->
+                                    add(buildJsonObject {
+                                        put("type", "image")
+                                        putJsonObject("source") {
+                                            put("type", "base64")
+                                            put("media_type", "image/jpeg")
+                                            put("data", b64)
+                                        }
+                                    })
+                                }
                             }
+                            put("content", parts)
                         })
                     }
-                }
-                put("messages", arr)
+                })
             }.toString()
 
             sse.streamDataLines(

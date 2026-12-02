@@ -42,6 +42,13 @@ class ProjectRepository @Inject constructor(
         }
     }.getOrNull()
 
+    /** Liest ein Bild aus einer content://-URI und gibt es als reines Base64 zurück. */
+    fun readImageBase64(uri: Uri): String? = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            android.util.Base64.encodeToString(input.readBytes(), android.util.Base64.NO_WRAP)
+        }
+    }.getOrNull()
+
     /**
      * Löst den Projekt-Stammpfad auf. Funktioniert zuverlässig für file://-URIs (z. B. aus einem
      * Datei-Picker mit persistierter Berechtigung oder einem internen Verzeichnis). content://-URIs

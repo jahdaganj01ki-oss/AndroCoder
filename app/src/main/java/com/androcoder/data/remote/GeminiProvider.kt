@@ -44,7 +44,17 @@ class GeminiProvider @Inject constructor(
                     request.messages.filter { it.role != Role.SYSTEM }.forEach { m ->
                         add(buildJsonObject {
                             put("role", if (m.role == Role.ASSISTANT) "model" else "user")
-                            put("parts", buildJsonArray { add(buildJsonObject { put("text", m.content) }) })
+                            put("parts", buildJsonArray {
+                                add(buildJsonObject { put("text", m.content) })
+                                m.attachments.mapNotNull { it.imageBase64 }.forEach { b64 ->
+                                    add(buildJsonObject {
+                                        putJsonObject("inline_data") {
+                                            put("mime_type", "image/jpeg")
+                                            put("data", b64)
+                                        }
+                                    })
+                                }
+                            })
                         })
                     }
                 })
