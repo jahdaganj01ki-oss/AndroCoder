@@ -37,14 +37,14 @@ class GeminiProvider @Inject constructor(
             val body = buildJsonObject {
                 request.systemPrompt?.takeIf { it.isNotBlank() }?.let { sp ->
                     putJsonObject("systemInstruction") {
-                        putJsonObject("parts") { add(buildJsonObject { put("text", sp) }) }
+                        put("parts", buildJsonArray { add(buildJsonObject { put("text", sp) }) })
                     }
                 }
                 put("contents", buildJsonArray {
                     request.messages.filter { it.role != Role.SYSTEM }.forEach { m ->
                         add(buildJsonObject {
                             put("role", if (m.role == Role.ASSISTANT) "model" else "user")
-                            putJsonObject("parts") { add(buildJsonObject { put("text", m.content) }) }
+                            put("parts", buildJsonArray { add(buildJsonObject { put("text", m.content) }) })
                         })
                     }
                 })
