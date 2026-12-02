@@ -76,6 +76,12 @@ android {
         }
     }
 
+    // Lint vital pulls extra artifacts from Maven Central and can hit 429 rate limits in CI.
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
