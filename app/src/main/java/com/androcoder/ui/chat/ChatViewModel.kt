@@ -4,10 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.androcoder.core.model.ChatMessage
 import com.androcoder.core.model.Conversation
+import com.androcoder.core.model.Provider
+import com.androcoder.data.repository.AccountRepository
 import com.androcoder.data.repository.ChatRepository
+import com.androcoder.data.repository.ProjectRepository
 import com.androcoder.data.repository.SettingsRepository
 import com.androcoder.domain.chat.ChatService
+import com.androcoder.domain.provider.Account
 import com.androcoder.domain.provider.ChatChunk
+import com.androcoder.domain.provider.ModelInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +26,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     private val chatRepository: ChatRepository,
+    private val accountRepository: AccountRepository,
+    private val projectRepository: ProjectRepository,
     private val settingsRepository: SettingsRepository,
     private val chatService: ChatService,
 ) : ViewModel() {
@@ -29,6 +36,9 @@ class ChatViewModel @Inject constructor(
     val activeId: StateFlow<Long> = _activeId.asStateFlow()
 
     val conversations: StateFlow<List<Conversation>> = chatRepository.observeConversations()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val projects: StateFlow<List<com.androcoder.core.model.Project>> = projectRepository.observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _activeMessages = MutableStateFlow<List<ChatMessage>>(emptyList())
@@ -43,11 +53,25 @@ class ChatViewModel @Inject constructor(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
+    /** Currently selected project for RAG context (per session, not persisted yet). */
+    private val _selectedProjectId = MutableStateFlow<Long?>(null)
+    val selectedProjectId: StateFlow<Long?> = _selectedProjectId.asStateFlow()
+
     private var job: Job? = null
 
     fun selectConversation(id: Long) {
         _activeId.value = id
         messagesFor(id)
+        // Reset project selection when switching conversations; UI can re-select.
+        _selectedProjectId.value = conversations.firstOrNull { it.id == id }?.projectId
+    }
+
+    fun selectProject(projectId: Long?) {
+        _selectedProjectId.value = projectId
+        val id = _activeId.value
+        if (id != 0L) {
+            viewModelScope.launch { chatRepository.setProject(id, projectId) }
+        }
     }
 
     private fun messagesFor(id: Long) {
@@ -56,15 +80,22 @@ class ChatViewModel @Inject constructor(
         }
     }
 
-    fun newConversation(providerId: String, modelId: String, accountId: Long?) {
+    fun newConversation(providerId: String, modelId: String, accountId: Long?, projectId: Long? = null) {
         viewModelScope.launch {
-            val id = chatRepository.createConversation("Neuer Chat", providerId, modelId, accountId)
+            val id = chatRepository.createConversation("Neuer Chat", providerId, modelId, accountId, projectId)
             _activeId.value = id
+            _selectedProjectId.value = projectId
             messagesFor(id)
         }
     }
 
-    fun send(text: String, providerId: String = "openai", modelId: String = "", accountId: Long? = null) {
+    fun send(
+        text: String,
+        providerId: String = "openai",
+        modelId: String = "",
+        accountId: Long? = null,
+        projectId: Long? = null,
+    ) {
         if (text.isBlank() || _streaming.value) return
         _streaming.value = true
         _streamText.value = ""
@@ -77,11 +108,15 @@ class ChatViewModel @Inject constructor(
                     providerId = providerId,
                     modelId = modelId.takeIf { it.isNotBlank() },
                     accountId = accountId,
+                    projectId = projectId,
                 )
                 _activeId.value = id
+                _selectedProjectId.value = projectId
                 messagesFor(id)
+            } else if (projectId != null) {
+                viewModelScope.launch { chatRepository.setProject(id, projectId) }
             }
-            chatService.respond(id, text).collect { chunk ->
+            chatService.respond(id, text, overrideModel = modelId.takeIf { it.isNotBlank() }).collect { chunk ->
                 when (chunk) {
                     is ChatChunk.Delta -> _streamText.value += chunk.text
                     is ChatChunk.Error -> _error.value = chunk.message
@@ -98,4 +133,12 @@ class ChatViewModel @Inject constructor(
     }
 
     fun deleteConversation(id: Long) = viewModelScope.launch { chatRepository.deleteConversation(id) }
+
+    /** Accounts grouped by provider for the current selection UI. */
+    fun accountsForProvider(providerId: String): StateFlow<List<Account>> {
+        return accountRepository.observeAll().map { it.filter { it.providerId == providerId } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }
+
+    fun modelsFor(providerId: String): List<ModelInfo> = chatService.modelsFor(providerId)
 }

@@ -35,12 +35,12 @@ object Mappers {
 
     fun ConversationEntity.toDomain(): Conversation = Conversation(
         id = id, title = title, providerId = providerId, modelId = modelId,
-        accountId = accountId, createdAt = createdAt, updatedAt = updatedAt,
+        accountId = accountId, projectId = projectId, createdAt = createdAt, updatedAt = updatedAt,
     )
 
     fun Conversation.toEntity(): ConversationEntity = ConversationEntity(
         id = id, title = title, providerId = providerId, modelId = modelId,
-        accountId = accountId, createdAt = createdAt, updatedAt = updatedAt,
+        accountId = accountId, projectId = projectId, createdAt = createdAt, updatedAt = updatedAt,
     )
 
     fun MessageEntity.toDomain(): ChatMessage = ChatMessage(

@@ -22,6 +22,7 @@ data class ConversationEntity(
     val providerId: String?,
     val modelId: String?,
     val accountId: Long?,
+    val projectId: Long? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
 )

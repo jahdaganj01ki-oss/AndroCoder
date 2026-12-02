@@ -25,10 +25,27 @@ class ChatRepository @Inject constructor(
 
     suspend fun getConversation(id: Long): Conversation? = conversationDao.getById(id)?.toDomain()
 
-    suspend fun createConversation(title: String, providerId: String?, modelId: String?, accountId: Long?): Long =
-        conversationDao.insert(Conversation(title = title, providerId = providerId, modelId = modelId, accountId = accountId).toEntity())
+    suspend fun createConversation(
+        title: String,
+        providerId: String?,
+        modelId: String?,
+        accountId: Long?,
+        projectId: Long? = null,
+    ): Long =
+        conversationDao.insert(
+            Conversation(
+                title = title,
+                providerId = providerId,
+                modelId = modelId,
+                accountId = accountId,
+                projectId = projectId,
+            ).toEntity(),
+        )
 
     suspend fun updateConversation(conversation: Conversation) = conversationDao.update(conversation.toEntity())
+
+    suspend fun setProject(conversationId: Long, projectId: Long?) =
+        conversationDao.setProject(conversationId, projectId)
 
     suspend fun deleteConversation(id: Long) {
         conversationDao.deleteMessages(id)

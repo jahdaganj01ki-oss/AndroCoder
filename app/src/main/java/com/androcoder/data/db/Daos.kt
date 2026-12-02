@@ -42,6 +42,9 @@ interface ConversationDao {
     @Update
     suspend fun update(conversation: ConversationEntity)
 
+    @Query("UPDATE conversations SET projectId = :projectId WHERE id = :id")
+    suspend fun setProject(id: Long, projectId: Long?)
+
     @Query("DELETE FROM conversations WHERE id = :id")
     suspend fun delete(id: Long)
 
@@ -77,6 +80,9 @@ interface MessageDao {
 interface ProjectDao {
     @Query("SELECT * FROM projects ORDER BY createdAt DESC")
     fun observeAll(): Flow<List<ProjectEntity>>
+
+    @Query("SELECT * FROM projects WHERE id = :id")
+    suspend fun getById(id: Long): ProjectEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(project: ProjectEntity): Long

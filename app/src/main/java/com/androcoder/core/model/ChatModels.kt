@@ -34,6 +34,7 @@ data class Conversation(
     val providerId: String? = null,
     val modelId: String? = null,
     val accountId: Long? = null,
+    val projectId: Long? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
 )

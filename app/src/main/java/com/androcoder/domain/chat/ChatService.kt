@@ -8,31 +8,37 @@ import com.androcoder.data.remote.GeminiProvider
 import com.androcoder.data.remote.OpenAICompatibleProvider
 import com.androcoder.data.repository.AccountRepository
 import com.androcoder.data.repository.ChatRepository
+import com.androcoder.data.repository.ProjectRepository
 import com.androcoder.data.repository.SettingsRepository
 import com.androcoder.domain.provider.AccountManager
 import com.androcoder.domain.provider.ChatChunk
 import com.androcoder.domain.provider.ChatProvider
 import com.androcoder.domain.provider.ChatRequest
 import com.androcoder.domain.provider.FallbackRouter
+import com.androcoder.domain.provider.ModelInfo
 import com.androcoder.domain.provider.ProviderMessage
 import com.androcoder.domain.provider.TokenCostTracker
+import com.androcoder.domain.rag.RagService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Orchestrates a chat turn: resolve provider/accounts, stream, persist, track usage. */
+/** Orchestrates a chat turn: resolve provider/accounts, RAG context, stream, persist, track usage. */
 @Singleton
 class ChatService @Inject constructor(
     private val chatRepository: ChatRepository,
     private val accountRepository: AccountRepository,
     private val settingsRepository: SettingsRepository,
+    private val projectRepository: ProjectRepository,
     private val openAICompatibleProvider: OpenAICompatibleProvider,
     private val anthropicProvider: AnthropicProvider,
     private val geminiProvider: GeminiProvider,
     private val accountManager: AccountManager,
+    private val modelCatalog: ProviderModelCatalog,
     private val tokenCostTracker: TokenCostTracker,
+    private val ragService: RagService,
 ) {
     private fun providerFor(providerId: String): ChatProvider = when (Provider.fromId(providerId).kind) {
         com.androcoder.core.model.ProviderKind.ANTHROPIC -> anthropicProvider
@@ -42,27 +48,53 @@ class ChatService @Inject constructor(
 
     private val router = FallbackRouter(::providerFor, accountManager)
 
-    /** Streams an assistant reply for the given conversation, persisting both user & assistant turns. */
-    fun respond(conversationId: Long, userText: String): Flow<ChatChunk> = flow {
+    /**
+     * Streams an assistant reply for the given conversation, persisting both user & assistant turns.
+     * If the conversation is linked to a project, RAG snippets are prepended to the system prompt.
+     */
+    fun respond(
+        conversationId: Long,
+        userText: String,
+        overrideModel: String? = null,
+    ): Flow<ChatChunk> = flow {
         val conversation = chatRepository.getConversation(conversationId)
             ?: run { emit(ChatChunk.Error("Konversation nicht gefunden.")); return@flow }
         val settings = settingsRepository.settings.first()
 
         val providerId = conversation.providerId ?: settings.defaultProviderId
         val accounts = accountRepository.getByProvider(providerId)
-        val model = conversation.modelId?.takeIf { it.isNotBlank() }
+        val model = overrideModel.takeIf { it.isNotBlank() }
+            ?: conversation.modelId?.takeIf { it.isNotBlank() }
             ?: accounts.firstOrNull()?.defaultModel
             ?: settings.defaultModel
+            ?: modelCatalog.defaultFor(providerId)
             ?: "gpt-4o-mini"
 
         // Persist the user turn.
         chatRepository.addUserMessage(conversationId, userText)
 
         val history = chatRepository.getMessages(conversationId)
+
+        // RAG: prepend project context to system prompt when a project is linked.
+        var systemPrompt = settings.systemPrompt
+        conversation.projectId?.let { projectId ->
+            projectRepository.getById(projectId)?.let { project ->
+                val ragContext = ragService.contextFor(project, userText)
+                if (ragContext.isNotNullOrBlank()) {
+                    systemPrompt = buildString {
+                        append(systemPrompt)
+                        append("\n\n# Relevanter Projekt-Kontext (RAG):\n")
+                        append(ragContext)
+                        append("\n# Ende Projekt-Kontext\n")
+                    }
+                }
+            }
+        }
+
         val request = ChatRequest(
             model = model,
             messages = history.map { ProviderMessage(it.role, it.content, it.attachments) },
-            systemPrompt = settings.systemPrompt,
+            systemPrompt = systemPrompt,
         )
 
         val builder = StringBuilder()
@@ -102,4 +134,7 @@ class ChatService @Inject constructor(
             }
         }
     }
+
+    /** Alle bekannten Modelle für einen Provider, sortiert nach Relevanz. */
+    fun modelsFor(providerId: String): List<ModelInfo> = modelCatalog.modelsFor(providerId)
 }
