@@ -36,10 +36,10 @@ class ChatService @Inject constructor(
     private val anthropicProvider: AnthropicProvider,
     private val geminiProvider: GeminiProvider,
     private val accountManager: AccountManager,
-    private val modelCatalog: ProviderModelCatalog,
     private val tokenCostTracker: TokenCostTracker,
     private val ragService: RagService,
 ) {
+    private val modelCatalog = ProviderModelCatalog()
     private fun providerFor(providerId: String): ChatProvider = when (Provider.fromId(providerId).kind) {
         com.androcoder.core.model.ProviderKind.ANTHROPIC -> anthropicProvider
         com.androcoder.core.model.ProviderKind.GEMINI -> geminiProvider
