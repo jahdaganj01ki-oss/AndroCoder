@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.androcoder.core.model.ChatMessage
 import com.androcoder.core.model.Conversation
-import com.androcoder.core.model.Provider
+import com.androcoder.core.model.Project
 import com.androcoder.data.repository.AccountRepository
 import com.androcoder.data.repository.ChatRepository
 import com.androcoder.data.repository.ProjectRepository
@@ -38,7 +38,7 @@ class ChatViewModel @Inject constructor(
     val conversations: StateFlow<List<Conversation>> = chatRepository.observeConversations()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val projects: StateFlow<List<com.androcoder.core.model.Project>> = projectRepository.observeAll()
+    val projects: StateFlow<List<Project>> = projectRepository.observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _activeMessages = MutableStateFlow<List<ChatMessage>>(emptyList())
@@ -53,7 +53,6 @@ class ChatViewModel @Inject constructor(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
-    /** Currently selected project for RAG context (per session, not persisted yet). */
     private val _selectedProjectId = MutableStateFlow<Long?>(null)
     val selectedProjectId: StateFlow<Long?> = _selectedProjectId.asStateFlow()
 
@@ -62,8 +61,10 @@ class ChatViewModel @Inject constructor(
     fun selectConversation(id: Long) {
         _activeId.value = id
         messagesFor(id)
-        // Reset project selection when switching conversations; UI can re-select.
-        _selectedProjectId.value = conversations.firstOrNull { it.id == id }?.projectId
+        viewModelScope.launch {
+            val conv = chatRepository.getConversation(id)
+            _selectedProjectId.value = conv?.projectId
+        }
     }
 
     fun selectProject(projectId: Long?) {
@@ -134,7 +135,6 @@ class ChatViewModel @Inject constructor(
 
     fun deleteConversation(id: Long) = viewModelScope.launch { chatRepository.deleteConversation(id) }
 
-    /** Accounts grouped by provider for the current selection UI. */
     fun accountsForProvider(providerId: String): StateFlow<List<Account>> {
         return accountRepository.observeAll().map { it.filter { it.providerId == providerId } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

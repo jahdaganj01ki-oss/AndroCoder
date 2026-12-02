@@ -13,7 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.DropdownMenu
@@ -34,6 +34,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.androcoder.core.model.Conversation
+import com.androcoder.core.model.Project
+import com.androcoder.core.model.Provider
+import com.androcoder.domain.provider.Account
+import com.androcoder.domain.provider.ModelInfo
 import com.androcoder.ui.chat.components.MessageBubble
 import com.androcoder.ui.chat.components.StreamingBubble
 
@@ -70,20 +75,17 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
         }
     }
 
-    // Initialise defaults from the active conversation.
     LaunchedEffect(activeConversation) {
         selectedProvider = activeConversation?.providerId ?: "openai"
         selectedModel = activeConversation?.modelId ?: ""
         selectedAccountId = activeConversation?.accountId
     }
 
-    // Re-select project when conversation changes.
     LaunchedEffect(activeId) {
         viewModel.selectProject(activeConversation?.projectId)
     }
 
     Column(modifier = modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        // ---- Provider / model / account / project toolbar ----
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -123,7 +125,6 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
             }
         }
 
-        // ---- Messages ----
         Box(modifier = Modifier.weight(1f)) {
             if (messages.isEmpty() && streamText.isEmpty()) {
                 Text(
@@ -154,7 +155,6 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
             )
         }
 
-        // ---- Input ----
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -190,12 +190,10 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = hiltVie
     }
 }
 
-/* ---------- Dropdown helpers ---------- */
-
 @Composable
 private fun ProviderDropdown(selected: String, onSelect: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = Provider.fromId(selected).displayName,
             onValueChange = {},
@@ -223,12 +221,12 @@ private fun ProviderDropdown(selected: String, onSelect: (String) -> Unit) {
 private fun ModelDropdown(
     providerId: String,
     selected: String,
-    models: List<com.androcoder.domain.provider.ModelInfo>,
+    models: List<ModelInfo>,
     onSelect: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val display = models.firstOrNull { it.id == selected }?.name ?: selected.ifBlank { "Modell" }
-    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = display,
             onValueChange = {},
@@ -260,12 +258,12 @@ private fun ModelDropdown(
 private fun AccountDropdown(
     providerId: String,
     selected: Long?,
-    accounts: List<com.androcoder.domain.provider.Account>,
+    accounts: List<Account>,
     onSelect: (Long?) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val display = accounts.firstOrNull { it.id == selected }?.label ?: "Account"
-    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = display,
             onValueChange = {},
@@ -295,13 +293,13 @@ private fun AccountDropdown(
 
 @Composable
 private fun ProjectDropdown(
-    projects: List<com.androcoder.core.model.Project>,
+    projects: List<Project>,
     selected: Long?,
     onSelect: (Long?) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val display = projects.firstOrNull { it.id == selected }?.name ?: "Projekt"
-    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = display,
             onValueChange = {},
@@ -327,9 +325,4 @@ private fun ProjectDropdown(
             }
         }
     }
-}
-
-private object Provider {
-    fun fromId(id: String) = com.androcoder.core.model.Provider.fromId(id)
-    val entries = com.androcoder.core.model.Provider.entries
 }

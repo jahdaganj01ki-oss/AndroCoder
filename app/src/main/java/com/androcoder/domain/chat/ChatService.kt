@@ -63,7 +63,7 @@ class ChatService @Inject constructor(
 
         val providerId = conversation.providerId ?: settings.defaultProviderId
         val accounts = accountRepository.getByProvider(providerId)
-        val model = overrideModel.takeIf { it.isNotBlank() }
+        val model = overrideModel?.takeIf { it.isNotBlank() }
             ?: conversation.modelId?.takeIf { it.isNotBlank() }
             ?: accounts.firstOrNull()?.defaultModel
             ?: settings.defaultModel
@@ -80,7 +80,7 @@ class ChatService @Inject constructor(
         conversation.projectId?.let { projectId ->
             projectRepository.getById(projectId)?.let { project ->
                 val ragContext = ragService.contextFor(project, userText)
-                if (ragContext.isNotNullOrBlank()) {
+                if (ragContext.isNotNullAndNotEmpty()) {
                     systemPrompt = buildString {
                         append(systemPrompt)
                         append("\n\n# Relevanter Projekt-Kontext (RAG):\n")

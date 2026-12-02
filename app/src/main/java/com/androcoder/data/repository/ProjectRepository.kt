@@ -49,5 +49,5 @@ class ProjectRepository @Inject constructor(
      */
     fun rootDir(project: Project): File? = runCatching {
         File(URI(project.rootUri))
-    }.filter { it.isDirectory }.getOrNull()
+    }.getOrNull()?.takeIf { it.isDirectory }
 }
