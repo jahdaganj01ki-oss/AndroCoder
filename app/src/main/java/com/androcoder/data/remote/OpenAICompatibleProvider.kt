@@ -1,7 +1,8 @@
 package com.androcoder.data.remote
 
 import com.androcoder.core.model.Role
-import com.androcoder.core.network.HttpClientProvider
+import com.androcoder.core.network.HttpStatusException
+import com.androcoder.core.network.SseClient
 import com.androcoder.data.remote.dto.OAChatRequest
 import com.androcoder.data.remote.dto.OAChatResponse
 import com.androcoder.data.remote.dto.OARequestMessage
@@ -9,14 +10,6 @@ import com.androcoder.domain.provider.ChatChunk
 import com.androcoder.domain.provider.ChatProvider
 import com.androcoder.domain.provider.ChatRequest
 import com.androcoder.domain.provider.ProviderMessage
-import io.ktor.client.call.body
-import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.set
-import io.ktor.client.statement.bodyAsChannel
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
-import io.ktor.utils.io.readLine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
@@ -35,7 +28,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class OpenAICompatibleProvider @Inject constructor(
-    private val httpClientProvider: HttpClientProvider,
+    private val sse: SseClient,
 ) : ChatProvider {
 
     override val providerId: String = "openai_compatible"
@@ -47,7 +40,6 @@ class OpenAICompatibleProvider @Inject constructor(
         apiKey: String,
         request: ChatRequest,
     ): Flow<ChatChunk> = flow {
-        val client = httpClientProvider.create()
         try {
             val messages = buildMessages(request)
             val oaRequest = OAChatRequest(
@@ -57,44 +49,28 @@ class OpenAICompatibleProvider @Inject constructor(
                 temperature = request.temperature,
                 max_tokens = request.maxTokens,
             )
+            val body = json.encodeToString(OAChatRequest.serializer(), oaRequest)
 
-            val response = client.post("$baseUrl/chat/completions") {
-                header("Authorization", "Bearer $apiKey")
-                contentType(ContentType.Application.Json)
-                set(oaRequest)
-            }
-
-            if (response.status.value >= 400) {
-                val bodyText = response.body<String>()
-                emit(ChatChunk.Error("HTTP ${response.status.value}: $bodyText", response.status.value))
-                return@flow
-            }
-
-            val channel = response.bodyAsChannel()
-            while (true) {
-                val line = channel.readLine() ?: break
-                if (line.isEmpty()) continue
-                if (!line.startsWith("data:")) continue
-                val data = line.removePrefix("data:").trim()
+            sse.streamDataLines(
+                url = "$baseUrl/chat/completions",
+                headers = mapOf("Authorization" to "Bearer $apiKey"),
+                jsonBody = body,
+            ).collect { data ->
                 if (data == "[DONE]") {
                     emit(ChatChunk.Done(null))
-                    break
+                    return@collect
                 }
                 val parsed = runCatching { json.decodeFromString<OAChatResponse>(data) }.getOrNull()
-                    ?: continue
+                    ?: return@collect
                 val choice = parsed.choices.firstOrNull()
                 choice?.delta?.content?.let { emit(ChatChunk.Delta(it)) }
-                parsed.usage?.let {
-                    emit(ChatChunk.Usage(it.prompt_tokens, it.completion_tokens))
-                }
-                if (choice?.finish_reason != null) {
-                    emit(ChatChunk.Done(choice.finish_reason))
-                }
+                parsed.usage?.let { emit(ChatChunk.Usage(it.prompt_tokens, it.completion_tokens)) }
+                if (choice?.finish_reason != null) emit(ChatChunk.Done(choice.finish_reason))
             }
+        } catch (e: HttpStatusException) {
+            emit(ChatChunk.Error(e.message ?: "HTTP-Fehler", e.code))
         } catch (t: Throwable) {
-            emit(ChatChunk.Error(t.message ?: t::class.simpleName ?: "Unknown error"))
-        } finally {
-            client.close()
+            emit(ChatChunk.Error(t.message ?: t::class.simpleName ?: "Unbekannter Fehler"))
         }
     }
 
@@ -120,9 +96,7 @@ class OpenAICompatibleProvider @Inject constructor(
         } else {
             val content = buildJsonArray {
                 addJsonObject { put("type", "text"); put("text", m.content) }
-                textAttachments.forEach { t ->
-                    addJsonObject { put("type", "text"); put("text", t) }
-                }
+                textAttachments.forEach { t -> addJsonObject { put("type", "text"); put("text", t) } }
             }
             OARequestMessage(role, content)
         }
